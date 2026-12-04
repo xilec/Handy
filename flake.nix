@@ -4,6 +4,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # bun2nix (flake-parts) берёт системы из nix-systems/default, где есть
+    # darwin; в 26.11 он больше не поддерживается. Переопределяем его systems
+    # на linux-only, чтобы eval не трогал darwin; nixpkgs остаётся нашим.
+    systemsLinux.url = "github:nix-systems/default-linux";
+
     # bun2nix: generates per-package Nix fetchurl expressions from bun.lock,
     # replacing the old FOD approach where a single hash covered the entire
     # node_modules directory (that hash would break on bun version changes).
@@ -11,6 +16,7 @@
     bun2nix = {
       url = "github:nix-community/bun2nix/2.0.8";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systemsLinux";
     };
   };
 
@@ -19,6 +25,7 @@
       self,
       nixpkgs,
       bun2nix,
+      systemsLinux, # только follow для bun2nix.systems
     }:
     let
       supportedSystems = [
