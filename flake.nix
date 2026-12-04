@@ -50,6 +50,9 @@
         libxtst
         gtk-layer-shell
         openssl
+        # rusqlite линкуется с -lsqlite3; раньше библиотека приезжала
+        # транзитивно через onnxruntime, который убрали в 0.10.2
+        sqlite
         vulkan-loader
         vulkan-headers
         shaderc
